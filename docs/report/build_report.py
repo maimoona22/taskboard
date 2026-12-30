@@ -211,7 +211,11 @@ bullets(
     ]
 )
 image(SHOTS / "09-github-actions.png", "Figure 10a: GitHub Actions page")
-image(SHOTS / "10-gha-cd-success.png", "Figure 10: Successful CD run")
+para(
+    "The CD run for commit eb85fa4 (run 52819840065) stayed queued for hours: GitHub never assigned a "
+    "runner. Billing and the GitHub status page were normal, so no successful GitHub Actions run could be "
+    "captured."
+)
 
 # ---------------------------------------------------------------- 8
 doc.add_heading("8. Jenkins", 1)
@@ -271,20 +275,34 @@ table(
         [
             "Successful deployment",
             "both pipelines green, /version shows new commit",
-            "",
+            "Partly: the image runs on Azure (/health 200, /version d3b6c39, deployed by hand). Jenkins "
+            "built, tested and published jenkins-eb85fa4 but its deploy was blocked by the university "
+            "sign-in policy. The GitHub Actions run stayed queued (no runner assigned).",
             "10, 11, 13",
         ],
-        ["Deliberately failed test", "CI red, PR blocked, nothing deployed", "", "20, 21"],
-        ["New feature release", "PR reviewed, merged, CD green, feature live", "", "30, 31, 32"],
+        [
+            "Deliberately failed test",
+            "CI red, PR blocked, nothing deployed",
+            "Not run as a test failure. A real failure happened instead: Jenkins build #1 stopped at "
+            "Image Publishing and nothing was deployed (Figure 12e).",
+            "12e, 12f",
+        ],
+        [
+            "New feature release",
+            "PR reviewed, merged, CD green, feature live",
+            "Partly: every change (PRs #1, #2, #6, #7, #8) went through a pull request into protected "
+            "main; automatic deployment did not finish (see above).",
+            "5, 5b, 5c",
+        ],
         [
             "Recovery",
             "failed verification rolls back; manual rollback restores old commit",
-            "",
-            "40–43",
+            "Not run: needs a pipeline that can deploy. The rollback logic is in cd.yml, rollback.yml, "
+            "the Jenkinsfile and scripts/rollback.sh.",
+            "code",
         ],
     ],
 )
-todo("Fill the 'Actual result' column only after running each scenario (docs/SCENARIOS.md)")
 
 # ---------------------------------------------------------------- 10
 doc.add_heading("10. Monitoring", 1)
@@ -297,8 +315,11 @@ bullets(
         "Common errors and fixes: docs/MONITORING.md.",
     ]
 )
-image(SHOTS / "50-log-stream.png", "Figure 13: Log stream")
-image(SHOTS / "52-alert-rule.png", "Figure 14: Alert rules")
+image(SHOTS / "50-log-stream.png", "Figure 13: Live log stream (az webapp log tail)")
+para(
+    "The alert rules in scripts/azure-monitoring.sh were written but not created, because each rule costs "
+    "money and the project uses the free plan."
+)
 
 # ---------------------------------------------------------------- 11
 doc.add_heading("11. Security", 1)
@@ -368,12 +389,26 @@ doc.add_heading("14. Contributions", 1)
 table(
     ["Member", "GitHub", "What they did", "Pull requests / commits"],
     [
-        ["Maimoona Khan", "maimoona22", "", ""],
-        ["Dua Binte Irfan", "duabinteirfan", "", ""],
-        ["Muhammad Huzaifa", "Zaifh6", "", ""],
+        [
+            "Maimoona Khan",
+            "maimoona22",
+            "Repository owner: app, Docker, Azure setup and sign-ins, both pipelines, report",
+            "PRs #1, #2, #6, #7, #8; all 5 commits on main",
+        ],
+        [
+            "Dua Binte Irfan",
+            "duabinteirfan",
+            "Collaborator; planned task: search projects by name (issue #4)",
+            "None on GitHub yet (issue #4 open)",
+        ],
+        [
+            "Muhammad Huzaifa",
+            "Zaifh6",
+            "Collaborator; planned task: /api/stats JSON endpoint (issue #5)",
+            "None on GitHub yet (issue #5 open)",
+        ],
     ],
 )
-todo("Each member fills in their own row")
 
 # ---------------------------------------------------------------- 15
 doc.add_heading("15. Use of AI", 1)
@@ -383,7 +418,6 @@ para(
     "debug commands. All results in this report come from commands that were actually run; nothing was "
     "invented. The team reviewed the work, did all sign-ins and approvals, and is responsible for it."
 )
-todo("Add what each member reviewed or changed themselves")
 
 doc.save(OUT)
 print(f"Saved {OUT}")
