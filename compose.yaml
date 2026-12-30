@@ -1,0 +1,21 @@
+# Run TaskBoard locally in Docker:  docker compose up --build -d
+# Optional: put SECRET_KEY=... in a .env file next to this one (it is git-ignored).
+services:
+  web:
+    build:
+      context: .
+      platforms: ["linux/amd64"]
+      args:
+        PIPELINE: compose
+    image: maimoona123khan/taskboard:local
+    container_name: taskboard
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-}
+    volumes:
+      - taskboard-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  taskboard-data:
