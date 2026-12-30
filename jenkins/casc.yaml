@@ -1,0 +1,70 @@
+# Jenkins Configuration as Code. Values like ${JENKINS_ADMIN_PASSWORD} come from jenkins/.env,
+# which is git-ignored, so no secret is stored in the repository.
+jenkins:
+  systemMessage: "TaskBoard CI/CD. Configured as code from jenkins/casc.yaml"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          name: "Jenkins Admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "${JENKINS_URL:-http://localhost:8080/}"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "dockerhub"
+              description: "Docker Hub access token for image publishing"
+              username: "${DOCKERHUB_USERNAME}"
+              password: "${DOCKERHUB_TOKEN}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "azure-sp"
+              description: "Service principal limited to the TaskBoard web app"
+              username: "${AZURE_CLIENT_ID}"
+              password: "${AZURE_CLIENT_SECRET}"
+          - string:
+              scope: GLOBAL
+              id: "azure-tenant"
+              description: "Azure tenant ID"
+              secret: "${AZURE_TENANT_ID}"
+
+jobs:
+  - script: |
+      pipelineJob('taskboard') {
+        description('Builds, tests, publishes and deploys TaskBoard to Azure. Defined in jenkins/casc.yaml.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/2 * * * *') }
+              githubPush()
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/maimoona22/taskboard.git')
+                  github('maimoona22/taskboard')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }
