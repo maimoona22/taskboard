@@ -19,7 +19,7 @@ RUN apt-get update \
 
 # Azure CLI in its own virtual environment (works on any Debian release).
 RUN python3 -m venv /opt/azure-cli \
-    && /opt/azure-cli/bin/pip install --no-cache-dir azure-cli \
+    && /opt/azure-cli/bin/pip install --no-cache-dir --timeout 120 --retries 10 azure-cli \
     && ln -s /opt/azure-cli/bin/az /usr/local/bin/az
 
 USER jenkins

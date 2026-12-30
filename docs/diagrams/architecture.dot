@@ -1,0 +1,45 @@
+// TaskBoard: overall architecture. Render: dot -Tpng architecture.dot -o architecture.png
+digraph architecture {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, pad=0.3, nodesep=0.5, ranksep=0.9,
+         label="TaskBoard: one web app, two independent CI/CD pipelines", labelloc=t, fontsize=16];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#52606d"];
+  edge  [fontname="Helvetica", fontsize=9, color="#52606d"];
+
+  dev   [label="Developers\n(Maimoona, Dua, Huzaifa)\nfeature branch → pull request", fillcolor="#e4f0fb"];
+
+  subgraph cluster_github {
+    label="GitHub (public repo maimoona22/taskboard)"; style="rounded,dashed"; color="#1f2933";
+    repo [label="Repository\nmain (protected)\nissues + Projects board", fillcolor="#f5f7fa"];
+    gha  [label="GitHub Actions\nCI · CD · Rollback\nAvailability check", fillcolor="#e3f9e5"];
+  }
+
+  subgraph cluster_laptop {
+    label="Laptop: WSL Ubuntu + Docker"; style="rounded,dashed"; color="#1f2933";
+    jenkins [label="Jenkins (Docker)\nconfigured as code\npolls every 2 min / webhook", fillcolor="#fff3c4"];
+  }
+
+  hub [label="Docker Hub\nmaimoona123khan/taskboard\ntags gha-<sha>, jenkins-<sha>", fillcolor="#e4f0fb"];
+
+  subgraph cluster_azure {
+    label="Microsoft Azure (Azure for Students, UAE North, rg-taskboard)"; style="rounded,dashed"; color="#2f6fde";
+    entra  [label="Microsoft Entra ID\nmanaged identity (OIDC) ←GitHub\nservice principal ←Jenkins\nrole: Website Contributor\non the web app only", fillcolor="#f5f7fa"];
+    webapp [label="App Service (Linux, F1)\nweb app taskboard-maimoona\ncontainer: gunicorn + Flask + SQLite\nport 8000 · HTTPS only · /health", fillcolor="#dbeafe"];
+    monitor[label="Azure Monitor\ncontainer logs · metrics\nalert on HTTP 5xx", fillcolor="#ffe3e3"];
+  }
+
+  users [label="Users\nhttps://taskboard-maimoona.azurewebsites.net", shape=ellipse, fillcolor="#f5f7fa"];
+
+  dev -> repo [label="git push / PR"];
+  repo -> gha [label="push, PR"];
+  repo -> jenkins [label="poll / webhook"];
+  gha -> hub [label="push image"];
+  jenkins -> hub [label="push image"];
+  gha -> entra [label="OIDC token\n(no secret)"];
+  jenkins -> entra [label="client secret\n(.env)"];
+  entra -> webapp [label="set container image"];
+  hub -> webapp [label="pull image"];
+  users -> webapp [label="HTTPS"];
+  webapp -> monitor [label="logs, metrics"];
+  gha -> webapp [label="verify /version, /health", style=dashed];
+  jenkins -> webapp [label="verify", style=dashed];
+}
