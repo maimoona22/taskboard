@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('views.projects') }}">← All projects</a></p>
+<h1>{{ project.name }}</h1>
+{% if project.description %}<p class="muted">{{ project.description }}</p>{% endif %}
+
+<section class="card">
+  <h2>Add a task</h2>
+  <form method="post" action="{{ url_for('views.add_task', project_id=project.id) }}" class="form-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" required maxlength="100"></label>
+    <label>Assignee
+      <select name="member_id">
+        <option value="">Unassigned</option>
+        {% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        {% for key, label in statuses.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Due date <input type="date" name="due_date"></label>
+    <button type="submit">Add task</button>
+  </form>
+</section>
+
+<section class="card">
+  <table>
+    <thead><tr><th>Task</th><th>Assignee</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tasks %}
+      <tr class="status-{{ t.status }}">
+        <td>{{ t.title }}</td>
+        <td>{{ t.member_name or "Unassigned" }}</td>
+        <td>{{ t.due_date or "" }}</td>
+        <td>
+          <form method="post" action="{{ url_for('views.update_task_status', task_id=t.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="status" aria-label="Status of {{ t.title }}">
+              {% for key, label in statuses.items() %}
+                <option value="{{ key }}" {% if key == t.status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Save</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('views.delete_task', task_id=t.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No tasks yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<form method="post" action="{{ url_for('views.delete_project', project_id=project.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="danger">Delete this project and its tasks</button>
+</form>
+{% endblock %}

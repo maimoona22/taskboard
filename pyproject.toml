@@ -1,0 +1,20 @@
+[project]
+name = "taskboard"
+version = "1.0.0"
+description = "TaskBoard: a small team task tracker (Flask + SQLite) for a DevOps course project"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W: style, F: errors, I: import order, B: likely bugs, UP: modern syntax, S: security (bandit)
+select = ["E", "W", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # pytest uses plain assert

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<section class="stats">
+  <div class="stat"><span class="stat-value">{{ totals.projects }}</span><span class="stat-label">Projects</span></div>
+  <div class="stat"><span class="stat-value">{{ totals.tasks }}</span><span class="stat-label">Tasks</span></div>
+  <div class="stat"><span class="stat-value">{{ totals.members }}</span><span class="stat-label">Team members</span></div>
+  {% for key, label in statuses.items() %}
+  <div class="stat"><span class="stat-value">{{ by_status[key] }}</span><span class="stat-label">{{ label }}</span></div>
+  {% endfor %}
+</section>
+
+<div class="columns">
+  <section class="card">
+    <h2>Project progress</h2>
+    {% for p in projects %}
+      {% set percent = (p.done * 100 // p.total) if p.total else 0 %}
+      <div class="progress-row">
+        <a href="{{ url_for('views.project_detail', project_id=p.id) }}">{{ p.name }}</a>
+        <span class="muted">{{ p.done }}/{{ p.total }} done</span>
+        <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" style="width: {{ percent }}%"></div>
+        </div>
+      </div>
+    {% else %}
+      <p class="muted">No projects yet. <a href="{{ url_for('views.projects') }}">Create one</a>.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Open tasks per member</h2>
+    <table>
+      <thead><tr><th>Member</th><th>Role</th><th class="num">Open</th></tr></thead>
+      <tbody>
+      {% for m in workload %}
+        <tr><td>{{ m.name }}</td><td>{{ m.role }}</td><td class="num">{{ m.open_tasks }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">No team members yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
