@@ -91,3 +91,13 @@ often turn that off for students ("Insufficient privileges to complete the opera
 4. **Fallback for the demo:** Jenkins runs every stage up to *Image Publishing* automatically. Deployment and
    Verification then run with your own `az login` session (device code). This is not least-privilege, so the
    report must state it as a limitation.
+
+## What actually happened (30 Dec 2026)
+
+- `az appservice plan create --sku F1` in **uaenorth** failed: *"Current Limit (F1 App Service instances): 0"*.
+  The plan and web app were created in **centralindia**. The resource group stays in uaenorth, which Azure allows.
+- `scripts/azure-jenkins-sp.sh` failed: *"Directory permission is needed for the current user to register the
+  application … Insufficient privileges"*. The university tenant blocks service principals.
+  **Chosen workaround (option 4):** Jenkins deploys with an Azure CLI session stored once inside the Jenkins
+  container (`docker exec -it jenkins az login --use-device-code`). It works, but it is **not least privilege**:
+  Jenkins acts with the student's own rights. The report records this as a limitation.

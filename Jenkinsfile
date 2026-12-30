@@ -27,7 +27,6 @@ pipeline {
         AZURE_RESOURCE_GROUP = 'rg-taskboard'
         AZURE_WEBAPP_NAME    = 'taskboard-maimoona'
         APP_URL              = "https://${AZURE_WEBAPP_NAME}.azurewebsites.net"
-        AZURE_CONFIG_DIR     = "${WORKSPACE}/.azure"   // keep the az login inside this build's workspace
     }
 
     stages {
@@ -114,8 +113,15 @@ pipeline {
                     string(credentialsId: 'azure-tenant', variable: 'AZ_TENANT_ID')
                 ]) {
                     sh '''
-                        az login --service-principal -u "$AZ_CLIENT_ID" -p "$AZ_CLIENT_SECRET" --tenant "$AZ_TENANT_ID" --allow-no-subscriptions -o none
-                        # AZURE_SUBSCRIPTION_ID comes from jenkins/.env (container environment)
+                        if [ -n "$AZ_CLIENT_SECRET" ]; then
+                            echo "Signing in as the service principal (least privilege)"
+                            az login --service-principal -u "$AZ_CLIENT_ID" -p "$AZ_CLIENT_SECRET" --tenant "$AZ_TENANT_ID" --allow-no-subscriptions -o none
+                        else
+                            # The university tenant blocks service principals for students (see docs/AZURE.md),
+                            # so Jenkins uses the Azure CLI session stored once with:
+                            #   docker exec -it jenkins az login --use-device-code
+                            echo "No service principal configured: using the stored Azure CLI session"
+                        fi
                         az account set --subscription "$AZURE_SUBSCRIPTION_ID"
                         bash scripts/deploy.sh "$IMAGE:$TAG"
                     '''
@@ -132,12 +138,7 @@ pipeline {
                     if (!ok) {
                         def previous = readFile('.previous-image').trim()
                         echo "Verification failed. Restoring the previous image: ${previous}"
-                        withCredentials([
-                            usernamePassword(credentialsId: 'azure-sp', usernameVariable: 'AZ_CLIENT_ID', passwordVariable: 'AZ_CLIENT_SECRET'),
-                            string(credentialsId: 'azure-tenant', variable: 'AZ_TENANT_ID')
-                        ]) {
-                            sh "bash scripts/rollback.sh \"${previous}\""
-                        }
+                        sh "bash scripts/rollback.sh \"${previous}\""
                         error("Deployment of ${env.TAG} failed verification and was rolled back to ${previous}.")
                     }
                 }
@@ -149,7 +150,6 @@ pipeline {
         success { echo "Live at ${env.APP_URL} with image ${env.IMAGE}:${env.TAG}" }
         failure { echo 'Pipeline failed. Check the stage logs above.' }
         always {
-            sh 'az logout 2>/dev/null || true'
             cleanWs(deleteDirs: true, notFailBuild: true)
         }
     }

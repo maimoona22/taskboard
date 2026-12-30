@@ -22,7 +22,10 @@ TAGS=(project=taskboard course=devops)
 step() { printf '\n== %s\n' "$*"; }
 
 step "Resource group $RG in $LOCATION"
-az group create -n "$RG" -l "$LOCATION" --tags "${TAGS[@]}" -o none
+# The group can stay where it is; the plan and app may be in another allowed region.
+if [[ "$(az group exists -n "$RG")" != "true" ]]; then
+  az group create -n "$RG" -l "$LOCATION" --tags "${TAGS[@]}" -o none
+fi
 
 step "Linux App Service plan $PLAN ($SKU)"
 az appservice plan create -g "$RG" -n "$PLAN" -l "$LOCATION" --is-linux --sku "$SKU" --tags "${TAGS[@]}" -o none
