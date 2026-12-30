@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · TaskBoard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('views.dashboard') }}">TaskBoard</a>
+    <nav>
+      <a href="{{ url_for('views.dashboard') }}" {% if request.endpoint == 'views.dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{{ url_for('views.projects') }}" {% if request.endpoint in ('views.projects', 'views.project_detail') %}aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ url_for('views.members') }}" {% if request.endpoint == 'views.members' %}aria-current="page"{% endif %}>Team</a>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    TaskBoard v{{ build.version }} · commit <code>{{ build.commit[:7] }}</code>
+    · build {{ build.build }} · deployed by {{ build.pipeline }}
+    · <a href="{{ url_for('ops.health') }}">health</a>
+    · <a href="{{ url_for('ops.version') }}">version</a>
+  </footer>
+</body>
+</html>
