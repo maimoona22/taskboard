@@ -1,0 +1,22 @@
+# Run Jenkins in Docker (inside WSL Ubuntu):
+#   cd jenkins && cp .env.example .env   # then fill in .env
+#   docker compose up -d --build
+# Open http://localhost:8080 and sign in as "admin".
+services:
+  jenkins:
+    build: .
+    image: taskboard-jenkins:local
+    container_name: jenkins
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:8080"
+    group_add:
+      - "${DOCKER_GID:-989}"   # the host's docker group, so Jenkins can use the Docker socket
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./casc.yaml:/var/jenkins_conf/casc.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:

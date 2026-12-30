@@ -1,0 +1,57 @@
+# Manual rollback: redeploy an earlier image tag and verify it.
+# Find tags on Docker Hub (e.g. gha-a1b2c3d or jenkins-a1b2c3d) or in an earlier CD run summary.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to restore, e.g. gha-a1b2c3d"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/taskboard
+  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+  AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+
+jobs:
+  rollback:
+    name: Roll back to ${{ inputs.image_tag }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag exists on Docker Hub
+        env:
+          TAG: ${{ inputs.image_tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "::error::Invalid tag"; exit 1; fi
+          docker manifest inspect "${IMAGE}:${TAG}" > /dev/null
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy and verify
+        env:
+          TAG: ${{ inputs.image_tag }}
+        run: |
+          scripts/deploy.sh "${IMAGE}:${TAG}"
+          # tags look like gha-<commit> or jenkins-<commit>: /version must show that commit
+          scripts/verify.sh "https://${AZURE_WEBAPP_NAME}.azurewebsites.net" "${TAG##*-}"

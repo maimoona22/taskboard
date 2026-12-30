@@ -1,0 +1,26 @@
+// Jenkins pipeline. Render: dot -Tpng jenkins.dot -o jenkins.png
+digraph jenkins {
+  graph [rankdir=TB, fontname="Helvetica", pad=0.3, nodesep=0.4, ranksep=0.35,
+         label="Jenkins pipeline (Jenkinsfile)", labelloc=t, fontsize=16];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#fff3c4", color="#52606d", width=3.6];
+  edge  [fontname="Helvetica", fontsize=9, color="#52606d"];
+
+  trigger [label="Trigger\npollSCM every 2 min · GitHub webhook · manual\n(optional parameter ROLLBACK_TAG)", fillcolor="#f5f7fa"];
+  s1 [label="1. Source Code Checkout\ngit checkout main, record commit"];
+  s2 [label="2. Dependency Installation\npython venv + pip install -r requirements-dev.txt"];
+  s3 [label="3. Build\nruff check · ruff format --check · compileall"];
+  s4 [label="4. Testing\npytest → JUnit report"];
+  s5 [label="5. Docker Build\nlinux/amd64, tag jenkins-<commit>"];
+  s6 [label="6. Image Publishing\ndocker push → Docker Hub"];
+  s7 [label="7. Deployment\naz login (service principal)\nscripts/deploy.sh: save previous image, set new image"];
+  s8 [label="8. Verification\nscripts/verify.sh: /version = commit and /health = 200"];
+  ok [label="SUCCESS\nnew version live", fillcolor="#e3f9e5"];
+  rb [label="Rollback\nscripts/rollback.sh: restore previous image\nbuild marked FAILED", fillcolor="#ffe3e3"];
+  fail [label="FAILED\nnothing deployed", fillcolor="#ffe3e3"];
+
+  trigger -> s1 -> s2 -> s3 -> s4 -> s5 -> s6 -> s7 -> s8;
+  s8 -> ok [label="pass"];
+  s8 -> rb [label="fail / timeout"];
+  {s3 s4} -> fail [style=dashed, label="lint or test fails"];
+  s1 -> s7 [style=dotted, label="ROLLBACK_TAG set:\nskip 2-6"];
+}

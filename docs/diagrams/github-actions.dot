@@ -1,0 +1,37 @@
+// GitHub Actions workflows. Render: dot -Tpng github-actions.dot -o github-actions.png
+digraph github_actions {
+  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.35, ranksep=0.6, compound=true,
+         label="GitHub Actions workflows", labelloc=t, fontsize=16];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#e3f9e5", color="#52606d"];
+  edge  [fontname="Helvetica", fontsize=9, color="#52606d"];
+
+  subgraph cluster_ci {
+    label="ci.yml: push to any branch except main, pull request to main"; style="rounded,dashed";
+    ci1 [label="Lint and test\nruff · pytest"];
+    ci2 [label="Docker build\nlinux/amd64 (not pushed)\n+ smoke test /health, /version"];
+    ci1 -> ci2;
+  }
+
+  subgraph cluster_cd {
+    label="cd.yml: push to main (after a PR merge)"; style="rounded,dashed";
+    cd1 [label="Lint and test"];
+    cd2 [label="Build and push image\nDocker Hub: gha-<sha>, latest"];
+    cd3 [label="Deploy (environment: production)\nazure/login OIDC → managed identity\nscripts/deploy.sh"];
+    cd4 [label="Verify\n/version = sha, /health = 200"];
+    cdok [label="Green: live", fillcolor="#dbeafe"];
+    cdrb [label="Roll back to previous image\nrun stays RED", fillcolor="#ffe3e3"];
+    cd1 -> cd2 -> cd3 -> cd4;
+    cd4 -> cdok [label="pass"];
+    cd4 -> cdrb [label="fail"];
+  }
+
+  subgraph cluster_other {
+    label="Operations"; style="rounded,dashed";
+    rb [label="rollback.yml (manual)\ninput: image tag\ncheck tag → deploy → verify", fillcolor="#fff3c4"];
+    av [label="availability.yml\nevery 30 min: /health\nred run + email if down", fillcolor="#fff3c4"];
+  }
+
+  pr [label="Pull request\nreview + green CI\nrequired before merge", shape=ellipse, fillcolor="#f5f7fa"];
+  ci2 -> pr [ltail=cluster_ci];
+  pr -> cd1 [label="merge"];
+}
