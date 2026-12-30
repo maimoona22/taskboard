@@ -137,6 +137,8 @@ bullets(
 )
 image(SHOTS / "01-github-repo.png", "Figure 4: GitHub repository")
 image(SHOTS / "02-pull-requests.png", "Figure 5: Pull requests")
+image(SHOTS / "02c-commits.png", "Figure 5b: Commit history on main")
+image(SHOTS / "02d-pr7-pipelines.png", "Figure 5c: Pull request #7 (pipelines)")
 image(SHOTS / "03-project-board.png", "Figure 6: Projects board")
 
 # ---------------------------------------------------------------- 5
@@ -184,7 +186,14 @@ bullets(
         "After setup: /health returned 200, /version showed commit d3b6c39, and http:// redirected (301) to https://.",
     ]
 )
-image(SHOTS / "05-azure-resource-group.png", "Figure 8: Resource group in the Azure portal")
+image(
+    SHOTS / "05-azure-resource-group.png",
+    "Figure 8: Azure resources and web app settings (Azure CLI output, SECRET_KEY hidden)",
+)
+image(
+    SHOTS / "07-oidc-federated-credential.png",
+    "Figure 8b: Federated credential with the immutable subject, and the role scoped to the web app",
+)
 
 # ---------------------------------------------------------------- 7
 doc.add_heading("7. GitHub Actions", 1)
@@ -201,6 +210,7 @@ bullets(
         "credential trusts.",
     ]
 )
+image(SHOTS / "09-github-actions.png", "Figure 10a: GitHub Actions page")
 image(SHOTS / "10-gha-cd-success.png", "Figure 10: Successful CD run")
 
 # ---------------------------------------------------------------- 8
