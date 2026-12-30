@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<h1>Team members</h1>
+
+<section class="card">
+  <h2>Add a member</h2>
+  <form method="post" class="form-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" required maxlength="100"></label>
+    <label>Role <input name="role" maxlength="100" placeholder="e.g. Developer"></label>
+    <button type="submit">Add member</button>
+  </form>
+</section>
+
+<section class="card">
+  <table>
+    <thead><tr><th>Name</th><th>Role</th><th class="num">Tasks</th><th></th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td>{{ m.role }}</td>
+        <td class="num">{{ m.task_count }}</td>
+        <td>
+          <form method="post" action="{{ url_for('views.delete_member', member_id=m.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">No team members yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
