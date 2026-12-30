@@ -228,7 +228,40 @@ bullets(
         "This is recorded as a limitation (section 12).",
     ]
 )
-image(SHOTS / "11-jenkins-success-stages.png", "Figure 12: Jenkins stages")
+image(
+    SHOTS / "08-jenkins-dashboard.png",
+    "Figure 12a: Jenkins dashboard (job created by configuration as code)",
+)
+image(SHOTS / "11-jenkins-stages.png", "Figure 12b: Jenkins Stage View for builds #1-#4")
+image(
+    SHOTS / "11b-jenkins-build3-graph.png",
+    "Figure 12c: Build #3 started by Jenkins Admin, revision eb85fa4, tests passed",
+)
+image(SHOTS / "11c-jenkins-test-report.png", "Figure 12d: Jenkins JUnit test report")
+para("Real Jenkins results (31 Dec 2026):", bold=True)
+table(
+    ["Build", "Result", "Reason"],
+    [
+        [
+            "#1 (started by polling)",
+            "Stages 1-5 passed; failed at Image Publishing",
+            'Docker Hub token was not yet in jenkins/.env ("password is empty")',
+        ],
+        ["#2", "Interrupted", "Jenkins was restarted to load the token"],
+        [
+            "#3",
+            "Stages 1-6 passed (image jenkins-eb85fa4 pushed); failed at Deployment",
+            "No Azure sign-in: the university blocks service principals and device-code sign-in",
+        ],
+    ],
+)
+image(
+    SHOTS / "22-jenkins-failed-build1-console.png", "Figure 12e: Failed pipeline: build #1 console"
+)
+image(
+    SHOTS / "23-jenkins-build3-deploy-failed-console.png",
+    "Figure 12f: Failed pipeline: build #3 console at Deployment",
+)
 
 # ---------------------------------------------------------------- 9
 doc.add_heading("9. Scenarios", 1)
