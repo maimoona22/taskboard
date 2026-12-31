@@ -228,6 +228,23 @@ image(
 )
 image(SHOTS / "09b-gha-availability-success.png", "Figure 10d: Scheduled availability check passed")
 image(SHOTS / "09c-gha-runs.png", "Figure 10e: GitHub Actions run history")
+para(
+    "After the fix was merged, CD run #6 passed end to end: tests, image push (gha-c5d725c), deployment "
+    "to Azure through OIDC with the managed identity, and verification. The live /version then returned "
+    "commit c5d725c, build 6, pipeline github-actions.",
+    bold=True,
+)
+image(
+    SHOTS / "10-gha-cd-success.png",
+    "Figure 10f: Successful CD run: test, build and push, deploy and verify",
+)
+image(
+    SHOTS / "13c-live-version-gha.png",
+    "Figure 10g: Live /version after the GitHub Actions deployment",
+)
+image(
+    SHOTS / "12c-live-app-after-gha.png", "Figure 10h: Live app after the GitHub Actions deployment"
+)
 
 # ---------------------------------------------------------------- 8
 doc.add_heading("8. Jenkins", 1)
@@ -287,9 +304,9 @@ table(
         [
             "Successful deployment",
             "both pipelines green, /version shows new commit",
-            "Partly: the image runs on Azure (/health 200, /version d3b6c39, deployed by hand). Jenkins "
-            "built, tested and published jenkins-eb85fa4 but its deploy was blocked by the university "
-            "sign-in policy. GitHub Actions CD first failed on a test-path bug, fixed in PR #10.",
+            "GitHub Actions: yes. CD run #6 deployed and verified commit c5d725c (/version shows pipeline "
+            "github-actions). Jenkins: partly. It built, tested and published jenkins-eb85fa4, but its deploy "
+            "was blocked by the university sign-in policy.",
             "10, 11, 13",
         ],
         [
@@ -303,8 +320,8 @@ table(
         [
             "New feature release",
             "PR reviewed, merged, CD green, feature live",
-            "Partly: every change (PRs #1, #2, #6, #7, #8) went through a pull request into protected "
-            "main; automatic deployment did not finish (see above).",
+            "Done: the fix in PR #10 was reviewed, merged into protected main, and deployed automatically "
+            "by GitHub Actions CD run #6; /version showed the new commit.",
             "5, 5b, 5c",
         ],
         [
