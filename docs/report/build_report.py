@@ -212,10 +212,22 @@ bullets(
 )
 image(SHOTS / "09-github-actions.png", "Figure 10a: GitHub Actions page")
 para(
-    "The CD run for commit eb85fa4 (run 52819840065) stayed queued for hours: GitHub never assigned a "
-    "runner. Billing and the GitHub status page were normal, so no successful GitHub Actions run could be "
-    "captured."
+    "For several hours GitHub assigned no runner, so runs stayed queued. When they finally ran, CD run #5 "
+    "failed at Lint and test: the runner called pytest directly and Python could not find the taskboard "
+    "package (ModuleNotFoundError, exit code 4). Nothing was built or deployed, because the later jobs "
+    'depend on the tests. Adding pythonpath = ["."] to the pytest configuration fixed it (PR #10), and CI '
+    "then passed. The scheduled availability check also ran and passed against the live site."
 )
+image(
+    SHOTS / "20-gha-cd-failed.png",
+    "Figure 10b: Failed CD run: tests failed, build and deploy skipped",
+)
+image(
+    SHOTS / "10-gha-ci-success.png",
+    "Figure 10c: CI run after the fix: Lint and test and Docker build passed",
+)
+image(SHOTS / "09b-gha-availability-success.png", "Figure 10d: Scheduled availability check passed")
+image(SHOTS / "09c-gha-runs.png", "Figure 10e: GitHub Actions run history")
 
 # ---------------------------------------------------------------- 8
 doc.add_heading("8. Jenkins", 1)
@@ -277,15 +289,16 @@ table(
             "both pipelines green, /version shows new commit",
             "Partly: the image runs on Azure (/health 200, /version d3b6c39, deployed by hand). Jenkins "
             "built, tested and published jenkins-eb85fa4 but its deploy was blocked by the university "
-            "sign-in policy. The GitHub Actions run stayed queued (no runner assigned).",
+            "sign-in policy. GitHub Actions CD first failed on a test-path bug, fixed in PR #10.",
             "10, 11, 13",
         ],
         [
             "Deliberately failed test",
             "CI red, PR blocked, nothing deployed",
-            "Not run as a test failure. A real failure happened instead: Jenkins build #1 stopped at "
-            "Image Publishing and nothing was deployed (Figure 12e).",
-            "12e, 12f",
+            "Happened for real: GitHub Actions CD run #5 failed at Lint and test (pytest could not import "
+            "the package), so build and deploy were skipped and the live site was untouched. Fixed in "
+            "PR #10; CI then passed. Jenkins build #1 also stopped before deploying.",
+            "10b, 10c, 12e",
         ],
         [
             "New feature release",
